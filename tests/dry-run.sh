@@ -42,11 +42,11 @@ done
 # Helper binary landed on PATH
 [ -x "$DEST/.local/bin/agents-hello" ] && ok "agents-hello on ~/.local/bin" || bad "agents-hello missing"
 
-# No FloSports/private content leaked into a published skill
-if grep -rqiE 'flocasts|claude-multi|jay\.kurumathur|jayantak283' "$DEST/.agents/skills" 2>/dev/null; then
-  bad "private content leaked into a projected skill"
+# Projected skills must have their private blocks stripped (no marker survives).
+if grep -rq '<!-- private' "$DEST/.agents/skills" 2>/dev/null; then
+  bad "an un-stripped <!-- private --> block reached a projected skill"
 else
-  ok "projected skills carry no private content"
+  ok "projected skills carry no un-stripped private blocks"
 fi
 
 echo ""
