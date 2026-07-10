@@ -1,0 +1,5 @@
+# chezmoi renders into $HOME, never here.
+.DS_Store
+*.swp
+*.bak
+.scratch/
