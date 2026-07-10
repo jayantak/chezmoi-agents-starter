@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Worked example of a chezmoi `run_onchange_` script.
+#
+# chezmoi re-runs this on `apply` whenever the hash line below changes — i.e.
+# whenever you edit the manifest. Here it re-checks that the generated symlink
+# templates still match the manifest, so the seam can never silently drift.
+#
+# manifest hash: {{ include "agents-source/manifest.json" | sha256sum }}
+set -euo pipefail
+
+if command -v dotrig >/dev/null 2>&1; then
+  if ! dotrig dots sync-links --check >/dev/null 2>&1; then
+    echo "==> agent symlink templates are stale — run 'dotrig dots sync-links'" >&2
+  fi
+fi

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: Validate seam
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Homebrew (for the dotrig tap)
+        uses: Homebrew/actions/setup-homebrew@master
+
+      - name: Install chezmoi + dotrig
+        run: |
+          brew install chezmoi
+          brew install jayantak/tap/dotrig
+
+      - name: Install bats
+        run: sudo apt-get update && sudo apt-get install -y bats
+
+      - name: Check symlink templates are in sync with the manifest
+        run: dotrig dots sync-links --check
+        env:
+          RIG_SYNC_ROOT: ${{ github.workspace }}/home
+
+      - name: Structural tests
+        run: bats tests/
+
+      - name: Stranger simulation (chezmoi init + apply + verify seam)
+        run: bash tests/dry-run.sh

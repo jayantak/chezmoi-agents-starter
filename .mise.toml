@@ -1,0 +1,19 @@
+[tasks.sync-links]
+description = "Regenerate manifest-backed skill + PATH symlink templates"
+run = "dotrig dots sync-links"
+
+[tasks.check-links]
+description = "Check generated symlink templates for drift against manifest.json"
+run = "dotrig dots sync-links --check"
+
+[tasks.test]
+description = "Run structural Bats tests"
+run = "bats tests/"
+
+[tasks.apply-dry-run]
+description = "Render + apply this repo to a throwaway dir (stranger simulation)"
+run = "tests/dry-run.sh"
+
+[tasks.ci]
+description = "Run the same checks CI runs"
+depends = ["check-links", "test", "apply-dry-run"]

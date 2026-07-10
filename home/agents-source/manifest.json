@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "links": {
+    "source_root": "agents-source",
+    "skills_target": "dot_codex/skills",
+    "bin_target": "dot_local/bin"
+  },
+  "codex_skills": [
+    "dispatch",
+    "handoff",
+    "linear-ticket",
+    "stack"
+  ],
+  "path_entries": [
+    {
+      "name": "agents-hello",
+      "source": "agents-source/bin/agents-hello"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+#!/usr/bin/env bats
+
+# Structural invariants for the chezmoi-agents-starter skeleton.
+# Run: bats tests/
+
+setup() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
+  # chezmoi source root lives under home/ (see .chezmoiroot); the git root holds
+  # repo meta (README, tests, CI). $SRC is the chezmoi-managed source path.
+  SRC="$ROOT/home"
+}
+
+# --- Required files exist ---
+
+@test "README.md exists" {
+  [[ -f "$ROOT/README.md" ]]
+}
+
+@test ".chezmoiroot points the source root at home/" {
+  [[ -f "$ROOT/.chezmoiroot" ]]
+  grep -Fxq 'home' "$ROOT/.chezmoiroot"
+}
+
+@test ".chezmoi.toml.tmpl exists" {
+  [[ -f "$SRC/.chezmoi.toml.tmpl" ]]
+}
+
+@test ".chezmoiignore exists" {
+  [[ -f "$SRC/.chezmoiignore" ]]
+}
+
+@test "bootstrap.sh exists and is executable" {
+  [[ -x "$ROOT/bootstrap.sh" ]]
+}
+
+@test "agents-source/AGENTS.md exists" {
+  [[ -f "$SRC/agents-source/AGENTS.md" ]]
+}
+
+# --- Manifest consistency ---
+
+@test "manifest.json is valid JSON" {
+  python3 -m json.tool "$SRC/agents-source/manifest.json" > /dev/null
+}
+
+@test "manifest path_entries all point to existing files" {
+  python3 - "$SRC" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+manifest = json.loads((root / "agents-source/manifest.json").read_text())
+for entry in manifest.get("path_entries", []):
+    assert (root / entry["source"]).exists(), f"Missing: {entry['source']}"
+PY
+}
+
+@test "manifest codex_skills all point to existing skill dirs" {
+  python3 - "$SRC" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+manifest = json.loads((root / "agents-source/manifest.json").read_text())
+for name in manifest.get("codex_skills", []):
+    d = root / "agents-source/skills" / name
+    assert d.is_dir(), f"Missing skill dir: {name}"
+    assert (d / "SKILL.md").exists(), f"Missing SKILL.md in {name}"
+PY
+}
+
+# --- Symlink templates resolve ---
+
+@test "all symlink_*.tmpl point to existing targets" {
+  python3 - "$SRC" <<'PY'
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+for tmpl in root.rglob("symlink_*.tmpl"):
+    content = tmpl.read_text().strip()
+    m = re.search(r'/agents-source/(.*)', content)
+    if m:
+        target = root / "agents-source" / m.group(1).strip().rstrip('"').rstrip("'")
+        assert target.exists(), f"{tmpl.name} -> missing: {target}"
+PY
+}
+
+# --- Agent configs are valid ---
+
+@test "codex config.toml is valid TOML" {
+  python3 -c "
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+tomllib.loads(open('$SRC/agents-source/codex/config.toml').read())
+"
+}
+
+# --- Skills ---
+
+@test "every skill directory has a SKILL.md" {
+  for d in "$SRC"/agents-source/skills/*/; do
+    [[ -f "$d/SKILL.md" ]]
+  done
+}
+
+@test "projected skills carry the provenance marker" {
+  for d in "$SRC"/agents-source/skills/*/; do
+    grep -q 'synced from' "$d/SKILL.md"
+  done
+}
+
+# --- Hygiene ---
+
+@test "no private SSH keys in repo" {
+  ! find "$ROOT" -path "$ROOT/.git" -prune -o -name "id_*" ! -name "*.pub" -type f -print | grep .
+}
+
+@test "no .env files in repo" {
+  ! find "$ROOT" -path "$ROOT/.git" -prune -o -name ".env" -type f -print | grep .
+}
+
+@test "bootstrap.sh has valid bash syntax" {
+  bash -n "$ROOT/bootstrap.sh"
+}
+
+# --- chezmoiignore covers the payload tree + agent ephemeral state ---
+
+@test ".chezmoiignore excludes the agents-source payload tree" {
+  grep -Fxq 'agents-source' "$SRC/.chezmoiignore"
+}
+
+@test ".chezmoiignore excludes agent ephemeral dirs" {
+  grep -q '.claude/sessions' "$SRC/.chezmoiignore"
+  grep -q '.codex/sessions' "$SRC/.chezmoiignore"
+}

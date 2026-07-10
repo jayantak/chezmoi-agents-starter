@@ -1,0 +1,21 @@
+{{- $name := promptStringOnce . "name" "Full name (git author, identity)" -}}
+{{- $email := promptStringOnce . "email" "Primary email (git author, identity)" -}}
+{{- $github := promptStringOnce . "github" "GitHub username" -}}
+{{- $useAge := promptBoolOnce . "useAge" "Set up age-encrypted secrets (needs an age key at ~/.config/chezmoi/key.txt)" -}}
+{{- $ageRecipient := "" -}}
+{{- if $useAge -}}
+{{-   $ageRecipient = promptStringOnce . "ageRecipient" "age recipient (public key, age1...)" -}}
+{{- end -}}
+{{ if $useAge -}}
+encryption = "age"
+{{ end -}}
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    github = {{ $github | quote }}
+    useAge = {{ $useAge }}
+{{ if $useAge }}
+[age]
+    identity = "~/.config/chezmoi/key.txt"
+    recipient = {{ $ageRecipient | quote }}
+{{- end }}

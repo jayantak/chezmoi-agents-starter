@@ -1,0 +1,24 @@
+# The payload tree lives under the chezmoi root (home/) but must NEVER be copied
+# to $HOME — the symlink_* entries point into it instead, so it is served live.
+# Repo metadata (README, tests, CI, .mise.toml, bootstrap.sh) lives at the git
+# root, above .chezmoiroot, so chezmoi never sees it and it needs no entry here.
+agents-source
+
+# Agent runtime/ephemeral state that must never be tracked.
+.claude/projects
+.claude/todos
+.claude/sessions
+.claude/shell-snapshots
+.claude/statsig
+.claude/plugins
+.claude/history.jsonl
+.claude/.credentials.json
+.claude/settings.local.json
+.claude.json
+.claude.json.backup
+.codex/sessions
+.codex/log
+.codex/auth.json
+.codex/history.jsonl
+.cursor/projects
+.gemini/tmp
