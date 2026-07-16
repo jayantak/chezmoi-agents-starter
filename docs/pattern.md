@@ -174,17 +174,6 @@ and auth tokens stay local.
 **An agent edits a config** → nothing to do; the write already landed in the
 repo via the symlink. Commit at a stopping point.
 
-**Add a skill:**
-
-```bash
-mkdir -p ~/.agents/skills/my-skill && $EDITOR ~/.agents/skills/my-skill/SKILL.md
-# to let Codex see it, add "my-skill" to codex_skills in manifest.json, then:
-dotrig dots sync-links && chezmoi apply
-```
-
-**Add a helper:** drop it in `agents-source/bin/`, add a `path_entries` entry,
-`dotrig dots sync-links && chezmoi apply`.
-
 **New machine:**
 
 ```bash
@@ -193,6 +182,10 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/jayantak/chezmoi-agents-st
 
 Installs chezmoi and the `dotrig` helper, prompts for your identity, and applies
 everything — every agent configured identically from the first session.
+
+Step-by-step instructions for adding a skill, adding a helper binary, and the
+other everyday changes are in [`customizing.md`](customizing.md) — this doc
+stays focused on why the pattern is shaped the way it is.
 
 ---
 
@@ -225,11 +218,11 @@ Fork the starter (or **“Use this template”**), then:
 chezmoi init --apply <your-fork>
 ```
 
-Or adopt it incrementally in your existing dotfiles: start with a shared
-`AGENTS.md` symlinked to `~/AGENTS.md` and each tool's config dir; move one
-agent's config to symlinks; add the manifest when you have 3+ helpers or need
-per-skill Codex links; add the drift check to CI once a broken symlink has
-bitten you.
+Or adopt it incrementally in your existing dotfiles — see
+[`customizing.md`](customizing.md#adopt-the-pattern-incrementally-into-an-existing-dotfiles-repo)
+for the step order: start with a shared `AGENTS.md`, move one agent's config
+to symlinks, add the manifest when you have 3+ helpers or need per-skill
+Codex links, add the drift check to CI once a broken symlink has bitten you.
 
 The generated-symlink tooling is [`dotrig`](https://github.com/jayantak/dotrig)
 (`brew install jayantak/tap/dotrig`); the skeleton is
