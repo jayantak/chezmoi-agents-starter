@@ -2,16 +2,37 @@
 # Example helper binary. Anything you drop in agents-source/bin and list in
 # manifest.json `path_entries` gets symlinked onto ~/.local/bin by
 # `dotrig dots sync-links` + `chezmoi apply`. Replace this with your own tools.
+#
+# Reports whether each agent's config path in the seam resolves, and which
+# skills are installed. Exits 1 if any path is missing or dangling.
 set -euo pipefail
 
 agents_dir="${HOME}/.agents"
 skills_dir="${agents_dir}/skills"
+missing=0
 
 echo "agents seam:"
-echo "  ~/.agents        -> $(readlink "${agents_dir}" 2>/dev/null || echo '(not linked yet — run chezmoi apply)')"
+echo "  ~/.agents -> $(readlink "${agents_dir}" 2>/dev/null || echo '(not linked yet — run chezmoi apply)')"
+
+echo "  agent paths:"
+for p in AGENTS.md CLAUDE.md .claude/CLAUDE.md .claude/skills .codex/AGENTS.md \
+  .codex/config.toml .gemini/GEMINI.md .copilot/copilot-instructions.md; do
+  if [ -e "${HOME}/${p}" ]; then
+    echo "    ok       ~/${p}"
+  elif [ -L "${HOME}/${p}" ]; then
+    echo "    dangling ~/${p} -> $(readlink "${HOME}/${p}")"
+    missing=1
+  else
+    echo "    missing  ~/${p}"
+    missing=1
+  fi
+done
+
 if [ -d "${skills_dir}" ]; then
   echo "  installed skills:"
   for s in "${skills_dir}"/*/; do
     [ -e "${s}SKILL.md" ] && echo "    - $(basename "${s}")"
   done
 fi
+
+exit "${missing}"

@@ -52,8 +52,8 @@ up age-encrypted secrets (skip that unless you already know you want it — see
 `home/.chezmoi.toml.tmpl`). The first `apply` creates the symlink seam:
 `~/.agents`, `~/AGENTS.md`, `~/CLAUDE.md`, and each agent's skills directory
 all resolve into this repo's `home/agents-source/`. Run `agents-hello` — a
-worked-example helper binary — to confirm the seam is live and see which
-skills loaded.
+worked-example helper binary — to check that every agent's config path
+resolves and see which skills loaded (it exits 1 if any path is missing).
 
 ## What's inside
 
@@ -68,6 +68,7 @@ skills loaded.
 ├── tests/
 │   ├── repo-structure.bats     # structural invariants (manifest, symlinks, hygiene)
 │   ├── bootstrap.bats          # bootstrap.sh behavior, with every installer stubbed
+│   ├── agents-hello.bats       # the example helper's missing/dangling reports
 │   ├── lint.sh                 # shellcheck, including rendered run_* scripts
 │   └── dry-run.sh              # "stranger simulation": apply into a throwaway $HOME
 └── home/                       # the chezmoi source dir (see .chezmoiroot)
