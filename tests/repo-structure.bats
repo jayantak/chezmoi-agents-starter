@@ -172,3 +172,41 @@ for kind, text in prompts:
     assert flag in script, f"dry-run.sh does not answer: {flag}"
 PY
 }
+
+# --- Docs are the product: relative links and #anchors must resolve ---
+
+@test "relative links in the repo's markdown point at real files and headings" {
+  python3 - "$ROOT" <<'PY'
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+
+def slugs(md):
+    # GitHub's heading anchors: lowercase, drop punctuation, spaces -> '-'.
+    out, in_code = set(), False
+    for line in md.read_text().splitlines():
+        if line.startswith("```"):
+            in_code = not in_code
+        m = None if in_code else re.match(r"#{1,6}\s+(.*)", line)
+        if m:
+            t = re.sub(r"[`*_]", "", m.group(1).strip().lower())
+            out.add(re.sub(r"[^\w\- ]", "", t).replace(" ", "-"))
+    return out
+
+bad = []
+files = [p for p in root.rglob("*.md")
+         if ".git" not in p.parts and "skills" not in p.relative_to(root).parts]
+for md in files:
+    text = re.sub(r"```.*?```", "", md.read_text(), flags=re.S)
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if re.match(r"[a-z]+:", target):
+            continue  # http(s), mailto, …
+        path, _, anchor = target.partition("#")
+        dest = (md.parent / path).resolve() if path else md
+        if not dest.exists():
+            bad.append(f"{md.relative_to(root)}: {target} (no such file)")
+        elif anchor and dest.suffix == ".md" and anchor not in slugs(dest):
+            bad.append(f"{md.relative_to(root)}: {target} (no such heading)")
+assert not bad, "\n".join(bad)
+PY
+}

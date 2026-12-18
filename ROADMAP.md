@@ -42,6 +42,9 @@ next. Keep it short and current: update it in the same commit as the work.
   MCP, the `stack` CLI).
 - **`agents-hello`** now reports every agent path (ok / missing / dangling)
   and exits 1 if any is broken; `tests/agents-hello.bats` covers it.
+- **Docs:** the init answers (name, email, GitHub) now have a worked
+  `dot_gitconfig.tmpl` example, and a bats test fails on any broken relative
+  link or `#anchor` in the repo's markdown.
 - **`tests/lint.sh`** shellchecks scripts, `bin/` helpers, and rendered
   `run_*` templates.
 
