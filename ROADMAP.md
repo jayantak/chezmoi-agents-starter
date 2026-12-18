@@ -10,7 +10,8 @@ next. Keep it short and current: update it in the same commit as the work.
   templates), `lint` (shellcheck), `test` (bats), `apply-dry-run` (the
   stranger simulation).
 - The seam wires Claude Code, Codex, Gemini CLI and Copilot CLI to the one
-  shared `agents-source/AGENTS.md`; Claude and Codex also get the skills.
+  shared `agents-source/AGENTS.md`. Claude, Codex and Copilot get the skills
+  by symlink; Cursor scans `~/.agents/skills` itself.
 
 ## Done recently
 
@@ -51,8 +52,9 @@ Roughly in order of value:
    upstream dotfiles repo's `dot_cursor/`.
 2. **Gemini skills / settings.** Only `GEMINI.md` is wired. Consider a
    `~/.gemini/settings.json` example if a portable minimal one exists.
-3. **`.chezmoiignore` for Gemini/Copilot runtime state.** Add their session
-   and log directories once the exact names are confirmed from their docs.
+3. **`.chezmoiignore` for Gemini runtime state.** Only `.gemini/tmp` is
+   listed. Copilot's runtime state is covered (from GitHub's CLI config-dir
+   reference).
 4. **Example skills reference tools the template doesn't ship** (`dispatch`
    prefers herdr; `stack` expects a local `stack` CLI). Either note the
    dependency in each skill's description or ship a fallback note in the

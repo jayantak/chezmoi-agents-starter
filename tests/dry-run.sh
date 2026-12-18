@@ -66,10 +66,12 @@ check "\$HOME/.codex/config.toml links into this repo" links_into_repo "$DEST/.c
 
 echo ""
 echo "==> skills"
-check "\$HOME/.claude/skills resolves" test -d "$DEST/.claude/skills"
-for d in "$SRC"/agents-source/skills/*/; do
-  s="$(basename "$d")"
-  check "claude skill $s loads" test -f "$DEST/.claude/skills/$s/SKILL.md"
+for dir in .claude/skills .copilot/skills; do
+  check "\$HOME/$dir resolves" test -d "$DEST/$dir"
+  for d in "$SRC"/agents-source/skills/*/; do
+    s="$(basename "$d")"
+    check "$dir: skill $s links into this repo" links_into_repo "$DEST/$dir/$s/SKILL.md"
+  done
 done
 
 # Read the manifest once; one name per line.

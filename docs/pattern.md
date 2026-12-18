@@ -107,12 +107,13 @@ it's a symlink.
 ### Shared skills
 
 Skills are front-matter markdown at `agents-source/skills/<name>/SKILL.md`.
-Claude Code discovers them through a directory-symlink chain, and Cursor
-scans `~/.agents/skills` directly:
+Claude Code and Copilot CLI discover them through a directory-symlink chain,
+and Cursor scans `~/.agents/skills` directly:
 
 ```
 ~/.agents          → agents-source           (chezmoi symlink)
 ~/.claude/skills   → ../.agents/skills        (relative symlink)
+~/.copilot/skills  → ../.agents/skills        (relative symlink)
 ```
 
 Codex wants a per-skill symlink (it has built-in skills that would otherwise

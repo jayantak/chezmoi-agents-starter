@@ -16,7 +16,7 @@ echo "  ~/.agents -> $(readlink "${agents_dir}" 2>/dev/null || echo '(not linked
 
 echo "  agent paths:"
 for p in AGENTS.md CLAUDE.md .claude/CLAUDE.md .claude/skills .codex/AGENTS.md \
-  .codex/config.toml .gemini/GEMINI.md .copilot/copilot-instructions.md; do
+  .codex/config.toml .gemini/GEMINI.md .copilot/copilot-instructions.md .copilot/skills; do
   if [ -e "${HOME}/${p}" ]; then
     echo "    ok       ~/${p}"
   elif [ -L "${HOME}/${p}" ]; then

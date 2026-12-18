@@ -152,6 +152,8 @@ PY
 @test ".chezmoiignore excludes agent ephemeral dirs" {
   grep -q '.claude/sessions' "$SRC/.chezmoiignore"
   grep -q '.codex/sessions' "$SRC/.chezmoiignore"
+  grep -Fxq '.copilot/config.json' "$SRC/.chezmoiignore"
+  grep -Fxq '.copilot/session-state' "$SRC/.chezmoiignore"
 }
 
 # --- tests/dry-run.sh answers the prompts .chezmoi.toml.tmpl actually asks ---
