@@ -68,6 +68,8 @@ your dotfiles repo
     ├── symlink_AGENTS.md.tmpl       # ~/AGENTS.md        → agents-source/AGENTS.md
     ├── private_dot_claude/          # ~/.claude/ symlink templates
     ├── dot_codex/                   # ~/.codex/ symlink templates
+    ├── dot_gemini/                  # ~/.gemini/GEMINI.md → ../AGENTS.md
+    ├── private_dot_copilot/         # ~/.copilot/ instructions + skills links
     └── dot_local/bin/               # ~/.local/bin symlink templates (helpers)
 ```
 
@@ -75,7 +77,8 @@ your dotfiles repo
 
 `agents-source/` is in `.chezmoiignore`, so chezmoi never copies it during
 `apply` — it's a normal git-tracked directory. The `symlink_*` template files
-each contain a single line, the absolute path to their target:
+each contain a single line, the path to their target — absolute, via
+`.chezmoi.sourceDir`, for links into `agents-source/`:
 
 ```
 {{ .chezmoi.sourceDir }}/agents-source/claude/CLAUDE.md
@@ -84,6 +87,11 @@ each contain a single line, the absolute path to their target:
 `chezmoi apply` turns that into `~/.claude/CLAUDE.md` → a symlink at that path.
 From then on, any edit to `~/.claude/CLAUDE.md` — by you or by Claude Code —
 writes straight into the git-tracked file. The repo *is* reality.
+
+Links from one home path to another (`~/CLAUDE.md` → `AGENTS.md`,
+`~/.gemini/GEMINI.md` → `../AGENTS.md`) need no template: they're plain
+`symlink_*` files holding a relative path, resolved from the link's own
+directory.
 
 ---
 
