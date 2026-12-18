@@ -103,9 +103,29 @@ tomllib.loads(open('$SRC/agents-source/codex/config.toml').read())
   done
 }
 
-@test "projected skills carry the provenance marker" {
-  for d in "$SRC"/agents-source/skills/*/; do
-    grep -q 'synced from' "$d/SKILL.md"
+@test "every SKILL.md has front matter naming its own directory" {
+  python3 - "$SRC" <<'PY'
+import re, sys
+from pathlib import Path
+for f in sorted(Path(sys.argv[1]).glob("agents-source/skills/*/SKILL.md")):
+    text = f.read_text()
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    assert m, f"{f}: no front matter block"
+    fm = m.group(1)
+    name = re.search(r"^name:\s*(\S+)\s*$", fm, re.M)
+    assert name, f"{f}: front matter has no name:"
+    assert name.group(1) == f.parent.name, f"{f}: name {name.group(1)!r} != dir {f.parent.name!r}"
+    assert re.search(r"^description:", fm, re.M), f"{f}: front matter has no description:"
+PY
+}
+
+# Only the four example skills are synced copies; a skill a fork adds itself
+# has no upstream and needs no marker.
+@test "shipped example skills carry the provenance marker" {
+  for s in dispatch handoff linear-ticket stack; do
+    f="$SRC/agents-source/skills/$s/SKILL.md"
+    [[ -f "$f" ]] || continue
+    grep -q 'synced from' "$f"
   done
 }
 
@@ -132,4 +152,20 @@ tomllib.loads(open('$SRC/agents-source/codex/config.toml').read())
 @test ".chezmoiignore excludes agent ephemeral dirs" {
   grep -q '.claude/sessions' "$SRC/.chezmoiignore"
   grep -q '.codex/sessions' "$SRC/.chezmoiignore"
+}
+
+# --- tests/dry-run.sh answers the prompts .chezmoi.toml.tmpl actually asks ---
+
+@test "dry-run answers every prompt in .chezmoi.toml.tmpl, by its exact text" {
+  python3 - "$SRC/.chezmoi.toml.tmpl" "$ROOT/tests/dry-run.sh" <<'PY'
+import re, sys
+tmpl, script = (open(p).read() for p in sys.argv[1:])
+prompts = re.findall(r'prompt(String|Bool)Once \. "\w+" "([^"]+)"', tmpl)
+assert prompts, "no prompts found in .chezmoi.toml.tmpl"
+for kind, text in prompts:
+    if text.startswith("age recipient"):
+        continue  # only asked when useAge is true; dry-run answers false
+    flag = f'--prompt{kind} "{text}='
+    assert flag in script, f"dry-run.sh does not answer: {flag}"
+PY
 }

@@ -13,10 +13,12 @@ mkdir -p ~/.agents/skills/my-skill
 $EDITOR ~/.agents/skills/my-skill/SKILL.md
 ```
 
-`SKILL.md` needs front matter with `name` and `description`, then the
-instructions body. Claude Code and Cursor pick it up immediately — no apply
-needed, because `~/.claude/skills` and `~/.cursor/...` resolve through the
-`~/.agents/skills` symlink chain straight into your edit.
+`SKILL.md` needs front matter with `name` (matching the directory name) and
+`description`, then the instructions body; `mise run test` checks both.
+Claude Code picks it up immediately — no apply needed, because
+`~/.claude/skills` resolves through the `~/.agents/skills` symlink chain
+straight into your edit. Any other agent that reads `~/.agents/skills` or
+`~/.claude/skills` sees it the same way.
 
 Codex is different: it needs a **per-skill** symlink (it ships its own
 built-in skills that would otherwise collide with a wholesale directory
@@ -75,6 +77,7 @@ real, working examples, not placeholders — but they're yours to delete once
 you've seen the pattern work:
 
 ```bash
+cd "$(chezmoi source-path)"        # your fork's home/ (see .chezmoiroot)
 rm -rf agents-source/skills/dispatch
 # if it was in codex_skills, remove that entry too:
 $EDITOR agents-source/manifest.json
@@ -104,8 +107,12 @@ You don't have to take the whole skeleton at once:
 mise run ci
 ```
 
-Runs `check-links` (manifest vs. generated symlink templates), `test` (bats
-structural invariants), and `apply-dry-run` (renders this repo into a
-throwaway `$HOME` and confirms the seam actually resolves — the same
-"stranger simulation" CI runs on every push). Run it before committing;
+Runs `check-links` (manifest vs. generated symlink templates), `lint`
+(shellcheck, including your `bin/` helpers and rendered `run_*` scripts),
+`test` (bats structural invariants and `bootstrap.sh` behavior), and
+`apply-dry-run` (renders this repo into a throwaway `$HOME` and confirms every
+agent path, skill and manifest entry links back into the repo — the same
+"stranger simulation" CI runs on every push). The checks read skill and
+helper names from the tree and the manifest, so deleting or adding one needs
+no test edits. Run it before committing;
 `.github/workflows/ci.yml` runs the identical steps on the PR.
