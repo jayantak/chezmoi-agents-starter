@@ -11,7 +11,9 @@ next. Keep it short and current: update it in the same commit as the work.
   stranger simulation).
 - The seam wires Claude Code, Codex, Gemini CLI and Copilot CLI to the one
   shared `agents-source/AGENTS.md`. Claude, Codex and Copilot get the skills
-  by symlink; Cursor scans `~/.agents/skills` itself.
+  by symlink; Cursor and Gemini scan `~/.agents/skills` themselves.
+- `.chezmoiignore` lists Claude, Codex, Copilot and Gemini runtime state
+  (sessions, logs, auth files) so `chezmoi add` can't sweep it into git.
 
 ## Done recently
 
@@ -50,16 +52,15 @@ Roughly in order of value:
    official skills docs page redirected elsewhere when checked. Not yet
    wired: a user-level `cli-config.json` / `hooks.json` example like the
    upstream dotfiles repo's `dot_cursor/`.
-2. **Gemini skills / settings.** Only `GEMINI.md` is wired. Consider a
-   `~/.gemini/settings.json` example if a portable minimal one exists.
-3. **`.chezmoiignore` for Gemini runtime state.** Only `.gemini/tmp` is
-   listed. Copilot's runtime state is covered (from GitHub's CLI config-dir
-   reference).
-4. **Example skills reference tools the template doesn't ship** (`dispatch`
+2. **Gemini settings.** `GEMINI.md` is wired and Gemini CLI scans
+   `~/.agents/skills` itself. A `~/.gemini/settings.json` example is not
+   shipped; it is user config Gemini also writes to, so it would need the
+   symlink treatment.
+3. **Example skills reference tools the template doesn't ship** (`dispatch`
    prefers herdr; `stack` expects a local `stack` CLI). Either note the
    dependency in each skill's description or ship a fallback note in the
    README.
-5. **Release hygiene for dotrig in CI.** CI installs whatever the tap's latest
+4. **Release hygiene for dotrig in CI.** CI installs whatever the tap's latest
    dotrig is. If a dotrig release changes `sync-links` output, this repo's
    CI breaks with no change here. Consider pinning a version.
 

@@ -108,7 +108,7 @@ it's a symlink.
 
 Skills are front-matter markdown at `agents-source/skills/<name>/SKILL.md`.
 Claude Code and Copilot CLI discover them through a directory-symlink chain,
-and Cursor scans `~/.agents/skills` directly:
+and Cursor and Gemini CLI scan `~/.agents/skills` directly:
 
 ```
 ~/.agents          → agents-source           (chezmoi symlink)

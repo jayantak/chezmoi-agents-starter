@@ -154,6 +154,7 @@ PY
   grep -q '.codex/sessions' "$SRC/.chezmoiignore"
   grep -Fxq '.copilot/config.json' "$SRC/.chezmoiignore"
   grep -Fxq '.copilot/session-state' "$SRC/.chezmoiignore"
+  grep -Fxq '.gemini/oauth_creds.json' "$SRC/.chezmoiignore"
 }
 
 # --- tests/dry-run.sh answers the prompts .chezmoi.toml.tmpl actually asks ---

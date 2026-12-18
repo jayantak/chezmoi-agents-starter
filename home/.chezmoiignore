@@ -22,6 +22,14 @@ agents-source
 .codex/history.jsonl
 .cursor/projects
 .gemini/tmp
+.gemini/history
+.gemini/oauth_creds.json
+.gemini/mcp-oauth-tokens.json
+.gemini/mcp-oauth-tokens-v2.json
+.gemini/google_accounts.json
+.gemini/installation_id
+.gemini/projects.json
+.gemini/acknowledgments
 # Copilot CLI runtime state (auth lives in config.json, not settings.json).
 .copilot/config.json
 .copilot/session-state
