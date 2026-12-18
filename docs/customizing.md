@@ -17,8 +17,9 @@ $EDITOR ~/.agents/skills/my-skill/SKILL.md
 `description`, then the instructions body; `mise run test` checks both.
 Claude Code picks it up immediately — no apply needed, because
 `~/.claude/skills` resolves through the `~/.agents/skills` symlink chain
-straight into your edit. Any other agent that reads `~/.agents/skills` or
-`~/.claude/skills` sees it the same way.
+straight into your edit. Cursor scans `~/.agents/skills` itself, so it sees
+the skill the same way, as does any other agent that reads `~/.agents/skills`
+or `~/.claude/skills`.
 
 Codex is different: it needs a **per-skill** symlink (it ships its own
 built-in skills that would otherwise collide with a wholesale directory
