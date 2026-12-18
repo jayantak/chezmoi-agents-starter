@@ -99,7 +99,7 @@ All the agents read the same `AGENTS.md` through tool-appropriate paths:
 | Claude Code (overlay) | `~/.claude/CLAUDE.md` | `agents-source/claude/CLAUDE.md` |
 | Codex | `~/.codex/AGENTS.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
 | Gemini | `~/.gemini/GEMINI.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
-| Copilot | `~/.copilot/AGENTS.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
+| Copilot CLI | `~/.copilot/copilot-instructions.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
 
 Change it once; every agent sees the update immediately — no apply needed,
 it's a symlink.

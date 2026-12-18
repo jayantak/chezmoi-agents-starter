@@ -83,6 +83,8 @@ skills loaded.
     ├── symlink_dot_agents.tmpl     # ~/.agents             -> agents-source/
     ├── private_dot_claude/          # ~/.claude/ symlink templates
     ├── dot_codex/                   # ~/.codex/ symlink templates (config + per-skill)
+    ├── dot_gemini/                  # ~/.gemini/GEMINI.md  -> ../AGENTS.md
+    ├── private_dot_copilot/         # ~/.copilot/copilot-instructions.md -> ../AGENTS.md
     └── dot_local/bin/                # ~/.local/bin symlink templates (helper binaries)
 ```
 
