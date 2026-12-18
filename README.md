@@ -89,6 +89,8 @@ resolves and see which skills loaded (it exits 1 if any path is missing).
     │   ├── manifest.json              # index of skills + PATH helpers (drives sync-links)
     │   ├── claude/CLAUDE.md            # Claude Code overlay
     │   ├── codex/config.toml            # Codex config
+    │   ├── cursor/{cli-config,hooks}.json # Cursor CLI config + a shell-command hook
+    │   ├── gemini/settings.json          # Gemini CLI: also read AGENTS.md context files
     │   ├── skills/<name>/SKILL.md        # shared skill definitions (4 shipped)
     │   └── bin/<helper>                   # helper binaries (+x, tracked in git)
     ├── symlink_AGENTS.md.tmpl      # ~/AGENTS.md          -> agents-source/AGENTS.md
@@ -96,7 +98,8 @@ resolves and see which skills loaded (it exits 1 if any path is missing).
     ├── symlink_dot_agents.tmpl     # ~/.agents             -> agents-source/
     ├── private_dot_claude/          # ~/.claude/ symlink templates
     ├── dot_codex/                   # ~/.codex/ symlink templates (config + per-skill)
-    ├── dot_gemini/                  # ~/.gemini/GEMINI.md  -> ../AGENTS.md
+    ├── dot_cursor/                  # ~/.cursor/ symlink templates (cli-config, hooks)
+    ├── dot_gemini/                  # ~/.gemini/: GEMINI.md -> ../AGENTS.md, settings.json
     ├── private_dot_copilot/         # ~/.copilot/: copilot-instructions.md -> ../AGENTS.md, skills -> ../.agents/skills
     └── dot_local/bin/                # ~/.local/bin symlink templates (helper binaries)
 ```

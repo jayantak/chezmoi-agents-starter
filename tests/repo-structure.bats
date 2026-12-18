@@ -95,6 +95,33 @@ tomllib.loads(open('$SRC/agents-source/codex/config.toml').read())
 "
 }
 
+@test "agent JSON configs (Cursor, Gemini) are valid JSON" {
+  for f in "$SRC"/agents-source/cursor/*.json "$SRC"/agents-source/gemini/*.json; do
+    python3 -m json.tool "$f" > /dev/null
+  done
+}
+
+@test "Gemini reads AGENTS.md as a context file, not just GEMINI.md" {
+  python3 - "$SRC/agents-source/gemini/settings.json" <<'PY'
+import json, sys
+names = json.load(open(sys.argv[1]))["context"]["fileName"]
+names = [names] if isinstance(names, str) else names
+assert "AGENTS.md" in names, names
+PY
+}
+
+@test "Cursor hooks call helpers by name behind a command -v guard" {
+  python3 - "$SRC/agents-source/cursor/hooks.json" <<'PY'
+import json, re, sys
+hooks = json.load(open(sys.argv[1]))["hooks"]
+for event, entries in hooks.items():
+    for e in entries:
+        cmd = e["command"]
+        assert re.match(r"command -v (\S+) >/dev/null && \1 ", cmd), f"{event}: unguarded: {cmd}"
+        assert not re.search(r"(^|\s)/", cmd), f"{event}: absolute path: {cmd}"
+PY
+}
+
 # --- Skills ---
 
 @test "every skill directory has a SKILL.md" {

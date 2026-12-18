@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "command -v dotrig >/dev/null && dotrig agent hook dcg-pre-shell"
+      }
+    ]
+  }
+}

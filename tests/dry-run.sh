@@ -62,7 +62,9 @@ for p in AGENTS.md CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .copilot/copilot
 done
 check "\$HOME/.claude/CLAUDE.md is the Claude overlay" \
   test "$(resolve "$DEST/.claude/CLAUDE.md")" = "$(resolve "$SRC/agents-source/claude/CLAUDE.md")"
-check "\$HOME/.codex/config.toml links into this repo" links_into_repo "$DEST/.codex/config.toml"
+for p in .codex/config.toml .cursor/cli-config.json .cursor/hooks.json .gemini/settings.json; do
+  check "\$HOME/$p links into this repo" links_into_repo "$DEST/$p"
+done
 
 echo ""
 echo "==> skills"

@@ -62,13 +62,15 @@ your dotfiles repo
     │   ├── manifest.json            #   drives generated symlinks
     │   ├── claude/CLAUDE.md         #   Claude-specific overlay
     │   ├── codex/config.toml        #   Codex config
+    │   ├── cursor/, gemini/         #   Cursor and Gemini CLI config
     │   ├── skills/<name>/SKILL.md   #   shared skill definitions
     │   └── bin/<helper>             #   helper scripts (+x in git)
     ├── symlink_dot_agents.tmpl      # ~/.agents          → agents-source/
     ├── symlink_AGENTS.md.tmpl       # ~/AGENTS.md        → agents-source/AGENTS.md
     ├── private_dot_claude/          # ~/.claude/ symlink templates
     ├── dot_codex/                   # ~/.codex/ symlink templates
-    ├── dot_gemini/                  # ~/.gemini/GEMINI.md → ../AGENTS.md
+    ├── dot_cursor/                  # ~/.cursor/ cli-config + hooks templates
+    ├── dot_gemini/                  # ~/.gemini/ GEMINI.md + settings.json
     ├── private_dot_copilot/         # ~/.copilot/ instructions + skills links
     └── dot_local/bin/               # ~/.local/bin symlink templates (helpers)
 ```
@@ -108,6 +110,11 @@ All the agents read the same `AGENTS.md` through tool-appropriate paths:
 | Codex | `~/.codex/AGENTS.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
 | Gemini | `~/.gemini/GEMINI.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
 | Copilot CLI | `~/.copilot/copilot-instructions.md` | `../AGENTS.md` → `agents-source/AGENTS.md` |
+
+Gemini CLI only reads `GEMINI.md` by default. The shipped
+`agents-source/gemini/settings.json` (linked to `~/.gemini/settings.json`)
+sets `context.fileName` to `["AGENTS.md", "GEMINI.md"]`, so it also picks up
+each project's `AGENTS.md`, like the other agents do.
 
 Change it once; every agent sees the update immediately — no apply needed,
 it's a symlink.
@@ -163,6 +170,16 @@ references them by name on `$PATH`, guarded so a missing binary is a no-op:
 
 The `command -v … &&` guard keeps a fresh-machine bootstrap from failing before
 the binary is installed.
+
+The starter's Cursor hook (`agents-source/cursor/hooks.json`, linked to
+`~/.cursor/hooks.json`) is a worked example. Before each shell command it
+runs `dotrig agent hook dcg-pre-shell`, which passes the command to a
+`dcg` policy engine if you have one and allows it otherwise, so it is safe
+to ship before you've installed anything:
+
+```json
+{ "command": "command -v dotrig >/dev/null && dotrig agent hook dcg-pre-shell" }
+```
 
 ### The manifest
 
