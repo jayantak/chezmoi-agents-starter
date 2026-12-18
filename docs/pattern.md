@@ -177,7 +177,7 @@ repo via the symlink. Commit at a stopping point.
 **New machine:**
 
 ```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/jayantak/chezmoi-agents-starter/main/bootstrap.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/jayantak/chezmoi-agents-starter/main/bootstrap.sh)"
 ```
 
 Installs chezmoi and the `dotrig` helper, prompts for your identity, and applies

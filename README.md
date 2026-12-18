@@ -35,9 +35,9 @@ alongside *symlinks* for agent config — is in
 ## Quick start
 
 ```bash
-# 1. bootstrap on a fresh machine (installs Homebrew, chezmoi, and the
-#    dotrig helper CLI from the tap, then applies this repo):
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/jayantak/chezmoi-agents-starter/main/bootstrap.sh)"
+# 1. bootstrap on a fresh machine (installs chezmoi and the dotrig helper
+#    CLI — via Homebrew on macOS — then applies this repo). Use bash, not sh:
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/jayantak/chezmoi-agents-starter/main/bootstrap.sh)"
 
 # — or, if you already have chezmoi and dotrig:
 chezmoi init --apply jayantak/chezmoi-agents-starter
@@ -67,6 +67,7 @@ skills loaded.
 │   └── ssh-key-strategy.md     # worked example of a decision record
 ├── tests/
 │   ├── repo-structure.bats     # structural invariants (manifest, symlinks, hygiene)
+│   ├── bootstrap.bats          # bootstrap.sh behavior, with every installer stubbed
 │   ├── lint.sh                 # shellcheck, including rendered run_* scripts
 │   └── dry-run.sh              # "stranger simulation": apply into a throwaway $HOME
 └── home/                       # the chezmoi source dir (see .chezmoiroot)
