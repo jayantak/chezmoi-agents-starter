@@ -1,3 +1,9 @@
+# Point dotrig at THIS checkout's chezmoi source root (home/, per .chezmoiroot).
+# Without it, `dotrig dots sync-links` falls back to `chezmoi source-path` —
+# your *installed* dotfiles, or nothing at all on a fresh clone/CI box.
+[env]
+RIG_SYNC_ROOT = "{{config_root}}/home"
+
 [tasks.sync-links]
 description = "Regenerate manifest-backed skill + PATH symlink templates"
 run = "dotrig dots sync-links"
