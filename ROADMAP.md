@@ -45,25 +45,28 @@ next. Keep it short and current: update it in the same commit as the work.
 - **Docs:** the init answers (name, email, GitHub) now have a worked
   `dot_gitconfig.tmpl` example, and a bats test fails on any broken relative
   link or `#anchor` in the repo's markdown.
+- **Cursor and Gemini configs:** `~/.cursor/cli-config.json`,
+  `~/.cursor/hooks.json` (a guarded dotrig shell-command hook) and
+  `~/.gemini/settings.json` (reads `AGENTS.md` as well as `GEMINI.md`), all
+  symlinked into `agents-source/`.
+- **dotrig is not pinned in CI**, by choice: CI should test what a new fork
+  installs. A weekly scheduled run (Mondays) catches upstream breakage.
 - **`tests/lint.sh`** shellchecks scripts, `bin/` helpers, and rendered
   `run_*` templates.
 
 ## Next steps
 
-Roughly in order of value:
-
-1. **Cursor config.** Cursor already sees the skills: its loader scans
-   `~/.agents/skills` (and `~/.claude/skills`), per Cursor forum threads; the
-   official skills docs page redirected elsewhere when checked. Not yet
-   wired: a user-level `cli-config.json` / `hooks.json` example like the
-   upstream dotfiles repo's `dot_cursor/`.
-2. **Gemini settings.** `GEMINI.md` is wired and Gemini CLI scans
-   `~/.agents/skills` itself. A `~/.gemini/settings.json` example is not
-   shipped; it is user config Gemini also writes to, so it would need the
-   symlink treatment.
-3. **Release hygiene for dotrig in CI.** CI installs whatever the tap's latest
-   dotrig is. If a dotrig release changes `sync-links` output, this repo's
-   CI breaks with no change here. Consider pinning a version.
+1. **Cursor rules / Gemini skills.** Cursor and Gemini now get config files
+   and see `~/.agents/skills`. Cursor's user rules and Gemini's
+   `~/.gemini/commands/` aren't wired; add them only if a portable,
+   file-based form exists.
+2. **Watch the weekly CI run.** CI tracks the latest chezmoi and dotrig on
+   purpose (that's what a new fork gets). If a release breaks it, fix the
+   template or, if dotrig regressed, fix dotrig; pin a version only as a
+   stopgap.
+3. **Keep the example skills in step with upstream.** They're synced copies
+   from the dotfiles repo (see the `synced from` marker); refresh them when
+   the originals change meaningfully.
 
 ## Working on this repo
 

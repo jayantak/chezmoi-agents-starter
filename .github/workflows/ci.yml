@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # CI installs the latest chezmoi and dotrig, as a new fork would. A weekly
+  # run catches a release that breaks the template even when nothing here
+  # changed.
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
 
 jobs:
   ci:
