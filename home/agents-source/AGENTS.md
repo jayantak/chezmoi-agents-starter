@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Cross-agent instructions for this `$HOME`. This one file is the single source of
-truth: `~/AGENTS.md`, `~/CLAUDE.md`, and `~/.codex/AGENTS.md` all resolve here
-through symlinks, and each agent also gets a thin overlay (`~/.claude/CLAUDE.md`,
+truth: `~/AGENTS.md`, `~/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`
+and `~/.copilot/copilot-instructions.md` all resolve here through symlinks, and each agent also gets a thin overlay (`~/.claude/CLAUDE.md`,
 etc.) for tool-specific notes. Keep this file lean — put detailed workflows in
 skills or docs, and leave only stable, cross-agent rules here.
 
@@ -16,6 +16,8 @@ agents-source/
   manifest.json        # index of skills + PATH helpers (drives sync-links)
   claude/CLAUDE.md     # Claude Code overlay
   codex/config.toml    # Codex config
+  cursor/              # Cursor CLI config + hooks
+  gemini/settings.json # Gemini CLI settings
   skills/<name>/SKILL.md   # shared agent skills
   bin/<helper>         # helper binaries symlinked onto PATH
 ```
