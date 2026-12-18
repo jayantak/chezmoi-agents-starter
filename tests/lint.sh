@@ -13,7 +13,7 @@ files=("$REPO_ROOT/bootstrap.sh")
 for f in "$REPO_ROOT"/tests/*.sh "$SRC"/agents-source/bin/*; do
   [ -f "$f" ] || continue
   # Only shell helpers; a fork may drop a binary or a python script in bin/.
-  head -n1 "$f" | grep -Eq '^#!.*\b(ba|z)?sh\b' && files+=("$f")
+  head -n1 "$f" | grep -Eq '^#!.*[/ ](ba|z)?sh([[:space:]]|$)' && files+=("$f")
 done
 
 # Render run_* templates with throwaway data so their template expressions

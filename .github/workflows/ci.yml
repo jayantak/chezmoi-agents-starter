@@ -8,12 +8,19 @@ on:
 
 jobs:
   ci:
-    name: Validate seam
-    runs-on: ubuntu-latest
+    name: Validate seam (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux catches GNU-isms; macOS is where most forks actually run
+        # `mise run ci` (bash 3.2, BSD userland).
+        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Homebrew (for the dotrig tap)
+        if: runner.os == 'Linux'
         uses: Homebrew/actions/setup-homebrew@main
 
       - name: Install chezmoi + dotrig
@@ -21,8 +28,13 @@ jobs:
           brew install chezmoi
           brew install jayantak/tap/dotrig
 
-      - name: Install bats + shellcheck
+      - name: Install bats + shellcheck (Linux)
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y bats shellcheck
+
+      - name: Install bats + shellcheck (macOS)
+        if: runner.os == 'macOS'
+        run: brew install bats-core shellcheck
 
       - name: Check symlink templates are in sync with the manifest
         run: dotrig dots sync-links --check

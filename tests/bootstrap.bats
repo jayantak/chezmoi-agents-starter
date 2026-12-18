@@ -37,7 +37,9 @@ fake_release() {
   printf '#!/bin/sh\necho "dotrig $*" >> "$CALLS"\n' > "$d/dotrig-x86_64-unknown-linux-gnu/dotrig"
   chmod +x "$d/dotrig-x86_64-unknown-linux-gnu/dotrig"
   tar -cJf "$d/archive.tar.xz" -C "$d" dotrig-x86_64-unknown-linux-gnu
-  echo "${1:-$(sha256sum "$d/archive.tar.xz" | awk '{print $1}')} *archive.tar.xz" > "$d/archive.sha256"
+  local sum
+  sum="$( (sha256sum "$d/archive.tar.xz" 2>/dev/null || shasum -a 256 "$d/archive.tar.xz") | awk '{print $1}')"
+  echo "${1:-$sum} *archive.tar.xz" > "$d/archive.sha256"
   # curl stub: -o <file> <url>; serve the archive or its checksum by URL.
   stub curl '
 out=""; url=""
