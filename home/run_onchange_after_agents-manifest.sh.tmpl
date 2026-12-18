@@ -8,8 +8,15 @@
 # manifest hash: {{ include "agents-source/manifest.json" | sha256sum }}
 set -euo pipefail
 
-if command -v dotrig >/dev/null 2>&1; then
-  if ! dotrig dots sync-links --check >/dev/null 2>&1; then
-    echo "==> agent symlink templates are stale — run 'dotrig dots sync-links'" >&2
-  fi
-fi
+command -v dotrig >/dev/null 2>&1 || exit 0
+
+# Check the source tree chezmoi is applying from, not whatever a nested
+# `chezmoi source-path` would resolve to (a different dir under --source, or
+# nothing at all on a first `init --apply`).
+rc=0
+RIG_SYNC_ROOT={{ .chezmoi.sourceDir | quote }} dotrig dots sync-links --check >/dev/null 2>&1 || rc=$?
+case "$rc" in
+  0) ;;
+  3) echo "==> agent symlink templates are stale — run 'dotrig dots sync-links'" >&2 ;;
+  *) echo "==> could not check agent symlink templates (dotrig exit $rc)" >&2 ;;
+esac

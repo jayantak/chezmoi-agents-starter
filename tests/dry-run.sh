@@ -6,16 +6,18 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$(mktemp -d)"
-trap 'rm -rf "$DEST"' EXIT
 
 echo "==> chezmoi init --apply into $DEST"
 # chezmoi's --prompt* flags are keyed by the prompt TEXT (kept in sync with
 # .chezmoi.toml.tmpl). useAge=false skips the age-recipient prompt.
+LOG="$DEST.log"
+trap 'rm -rf "$DEST" "$LOG"' EXIT
 HOME="$DEST" chezmoi init --source "$REPO_ROOT" --apply < /dev/null \
   --promptString "Full name (git author, identity)=Test User" \
   --promptString "Primary email (git author, identity)=test@example.com" \
   --promptString "GitHub username=testuser" \
-  --promptBool "Set up age-encrypted secrets (needs an age key at ~/.config/chezmoi/key.txt)=false"
+  --promptBool "Set up age-encrypted secrets (needs an age key at ~/.config/chezmoi/key.txt)=false" \
+  2>&1 | tee "$LOG"
 
 fail=0
 ok()   { echo "  ok   $1"; }
@@ -47,6 +49,14 @@ if grep -rq '<!-- private' "$DEST/.agents/skills" 2>/dev/null; then
   bad "an un-stripped <!-- private --> block reached a projected skill"
 else
   ok "projected skills carry no un-stripped private blocks"
+fi
+
+# The run_onchange_ hook must find the templates current on a first apply. A
+# warning here means it checked the wrong tree (or dotrig failed outright).
+if grep -q 'agent symlink templates' "$LOG"; then
+  bad "run_onchange hook warned on a clean apply: $(grep 'agent symlink templates' "$LOG")"
+else
+  ok "run_onchange hook finds templates current"
 fi
 
 echo ""
