@@ -16,6 +16,13 @@ parallel worker agents), **handoff** (package work for a fresh session),
 **linear-ticket** (write agent-ready tickets), and **stack** (manage stacked
 PRs). Keep them, edit them, or delete them.
 
+| Skill | Needs |
+|---|---|
+| dispatch | `git`; uses [herdr](https://herdr.dev) for visible panes if installed, else a portable worktree + background-process backend |
+| handoff | `git` |
+| linear-ticket | a Linear MCP server connected to your agent (`mcp__linear-server__*` tools) |
+| stack | the `stack` CLI (`npm install -g @kitlangton/stack`) and `gh` or `glab`, authenticated |
+
 ## Why this exists
 
 Every agent wants its own config directory — `~/.claude/`, `~/.codex/`,

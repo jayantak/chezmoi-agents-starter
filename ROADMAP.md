@@ -38,6 +38,8 @@ next. Keep it short and current: update it in the same commit as the work.
 - **Tests no longer punish forks:** the provenance marker is required only on
   the four shipped example skills. New checks: SKILL.md front matter, and
   that dry-run answers each prompt in `.chezmoi.toml.tmpl` by its exact text.
+- **README** lists what each example skill needs (herdr optional, Linear
+  MCP, the `stack` CLI).
 - **`agents-hello`** now reports every agent path (ok / missing / dangling)
   and exits 1 if any is broken; `tests/agents-hello.bats` covers it.
 - **`tests/lint.sh`** shellchecks scripts, `bin/` helpers, and rendered
@@ -56,11 +58,7 @@ Roughly in order of value:
    `~/.agents/skills` itself. A `~/.gemini/settings.json` example is not
    shipped; it is user config Gemini also writes to, so it would need the
    symlink treatment.
-3. **Example skills reference tools the template doesn't ship** (`dispatch`
-   prefers herdr; `stack` expects a local `stack` CLI). Either note the
-   dependency in each skill's description or ship a fallback note in the
-   README.
-4. **Release hygiene for dotrig in CI.** CI installs whatever the tap's latest
+3. **Release hygiene for dotrig in CI.** CI installs whatever the tap's latest
    dotrig is. If a dotrig release changes `sync-links` output, this repo's
    CI breaks with no change here. Consider pinning a version.
 
