@@ -56,7 +56,10 @@ override) at your fork instead of `jayantak/chezmoi-agents-starter`.
 
 You'll be prompted for your name, email, GitHub username, and whether to set
 up age-encrypted secrets (skip that unless you already know you want it — see
-`home/.chezmoi.toml.tmpl`). The first `apply` creates the symlink seam:
+`home/.chezmoi.toml.tmpl`). Nothing in the starter reads those answers yet;
+they're for your own templates, such as a `.gitconfig` (see
+[`docs/customizing.md`](docs/customizing.md#add-a-machine-specific-file-a-template)).
+The first `apply` creates the symlink seam:
 `~/.agents`, `~/AGENTS.md`, `~/CLAUDE.md`, and each agent's skills directory
 all resolve into this repo's `home/agents-source/`. Run `agents-hello` — a
 worked-example helper binary — to check that every agent's config path

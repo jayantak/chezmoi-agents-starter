@@ -71,6 +71,27 @@ repo, live, with no sync step. Commit at a stopping point.
 To add a Claude-specific rule without touching what Codex/Cursor/Gemini see,
 edit `agents-source/claude/CLAUDE.md`, not `agents-source/AGENTS.md`.
 
+## Add a machine-specific file (a template)
+
+Agent config is symlinked; everything else that varies per machine is a
+chezmoi *template*, copied on `apply`. The answers you gave at `init` (name,
+email, GitHub username) are template data, so a git config takes a few lines.
+Create `dot_gitconfig.tmpl` in your source dir (`chezmoi source-path`):
+
+```ini
+[user]
+    name = {{ .name | quote }}
+    email = {{ .email | quote }}
+[github]
+    user = {{ .github | quote }}
+```
+
+Then `chezmoi diff` to see what it would change in an existing `~/.gitconfig`,
+and `chezmoi apply`. `chezmoi data` shows every value a template can use, and
+`chezmoi edit ~/.gitconfig` edits the template rather than the rendered file.
+Keep this kind of file out of `agents-source/`: that tree is symlinked, never
+rendered.
+
 ## Remove or replace an example skill
 
 The four shipped skills (`dispatch`, `handoff`, `linear-ticket`, `stack`) are

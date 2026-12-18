@@ -77,6 +77,8 @@ tool state, it will fail there.
 
 ## Where deeper truth lives
 
+- [`ROADMAP.md`](ROADMAP.md) — current status, recent fixes, and next steps.
+  Update it in the same commit as the work it describes.
 - [`README.md`](README.md) — getting-started, quickstart, what's inside,
   customizing.
 - [`docs/pattern.md`](docs/pattern.md) — the conceptual walkthrough: why
