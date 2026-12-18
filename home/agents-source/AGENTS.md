@@ -2,8 +2,9 @@
 
 Cross-agent instructions for this `$HOME`. This one file is the single source of
 truth: `~/AGENTS.md`, `~/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`
-and `~/.copilot/copilot-instructions.md` all resolve here through symlinks, and each agent also gets a thin overlay (`~/.claude/CLAUDE.md`,
-etc.) for tool-specific notes. Keep this file lean — put detailed workflows in
+and `~/.copilot/copilot-instructions.md` all resolve here through symlinks,
+and each agent can also get a thin overlay (`~/.claude/CLAUDE.md`, etc.) for
+tool-specific notes. Keep this file lean — put detailed workflows in
 skills or docs, and leave only stable, cross-agent rules here.
 
 ## The layout
