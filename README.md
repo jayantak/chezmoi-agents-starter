@@ -20,8 +20,8 @@ PRs). Keep them, edit them, or delete them.
 |---|---|
 | dispatch | `git`; uses [herdr](https://herdr.dev) for visible panes if installed, else a portable worktree + background-process backend |
 | handoff | `git` |
-| linear-ticket | a Linear MCP server connected to your agent (`mcp__linear-server__*` tools) |
-| stack | the `stack` CLI (`npm install -g @kitlangton/stack`) and `gh` or `glab`, authenticated |
+| linear-ticket | Linear tools in your agent (a Linear MCP server or plugin) |
+| stack | the `stack` CLI (`npm install -g @kitlangton/stack`; `stack skill` prints its guide) and `gh` or `glab`, authenticated |
 
 ## Why this exists
 

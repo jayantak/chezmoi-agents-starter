@@ -53,6 +53,11 @@ next. Keep it short and current: update it in the same commit as the work.
   installs. A weekly scheduled run (Mondays) catches upstream breakage.
 - **`tests/lint.sh`** shellchecks scripts, `bin/` helpers, and rendered
   `run_*` templates.
+- **Example skills refreshed from upstream** (generic parts only):
+  `stack` now defers to `stack skill`, the guide shipped with the CLI, so it
+  can't drift from the installed version; `linear-ticket` works with
+  whichever Linear tools the harness exposes; `handoff` points worker
+  spawning at `dispatch`.
 
 ## Next steps
 
@@ -64,9 +69,10 @@ next. Keep it short and current: update it in the same commit as the work.
    purpose (that's what a new fork gets). If a release breaks it, fix the
    template or, if dotrig regressed, fix dotrig; pin a version only as a
    stopgap.
-3. **Keep the example skills in step with upstream.** They're synced copies
-   from the dotfiles repo (see the `synced from` marker); refresh them when
-   the originals change meaningfully.
+3. **Keep the example skills in step with upstream, by hand.** Upstream's
+   `dispatch` and `handoff` now depend on private tooling (a fleet CLI and
+   a T3 harness), so a wholesale copy would break them here. Port only the
+   generic changes, as on 2026-12-18; `dispatch` still has none to take.
 
 ## Working on this repo
 

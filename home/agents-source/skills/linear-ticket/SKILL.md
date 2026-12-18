@@ -1,6 +1,6 @@
 ---
 name: linear-ticket
-description: Write Linear tickets an autonomous agent can pick up and finish cold — no follow-up questions. Use when creating, filing, or drafting a Linear issue, "make a ticket", "file this in Linear", "turn this into a Linear issue", or delegating work to a Linear agent. Targets the `mcp__linear-server__*` MCP tools.
+description: Write Linear tickets an autonomous agent can pick up and finish cold — no follow-up questions. Use when creating, filing, or drafting a Linear issue, "make a ticket", "file this in Linear", "turn this into a Linear issue", or delegating work to a Linear agent. Harness-neutral: uses whichever Linear tools this harness exposes.
 ---
 
 <!-- synced from jayantak/dotfiles · agents-source/skills/linear-ticket · edits here are overwritten on the next sync — contribute upstream or here and it is reconciled. -->
@@ -31,36 +31,44 @@ Linear's coding/agent sessions consume, in order of reliability:
 If it must survive, it goes in the description. Comments are for discussion, not
 spec.
 
-## Step 0 — gather grounding first (dispatch a subagent)
+## Linear tools
 
-**Before drafting anything, spawn a subagent to scan your prior work and Linear
-for relevant context.** A ticket written from thin conversation context invents
+Tool names below (`list_issues`, `get_issue`, `list_projects`, `get_project`,
+`save_issue`, `save_comment`) are the Linear MCP's. Use whichever route this
+harness exposes them through: a Linear MCP server or a Linear plugin.
+
+## Step 0 — gather grounding first
+
+**Before drafting anything, scan your prior work and Linear for relevant
+context.** A ticket written from thin conversation context invents
 its Context and Pointers; a ticket grounded in what already exists points the
 picking-up agent at real files, prior decisions, and related tickets — which is
 the entire point. Do this even when you think you know the answer; your notes and
 the tracker hold context this conversation doesn't.
 
-Dispatch one general-purpose subagent (a cheap/fast model is fine — this is
-retrieval, not reasoning) with a prompt like:
+For a contained ticket, run the two searches below inline. When the topic spans
+repos or prior tickets, hand them to one read-only subagent if this harness has
+them (default model; it dedupes and scopes, which takes judgment). That is a
+native subagent, never the `dispatch` skill. Use a prompt like:
 
 > Find everything relevant to filing a Linear ticket about `<one-line topic>`.
 > Search two sources and return a tight synthesis, no raw dumps:
 > 1. **Your durable memory** — if you keep a notes/knowledge base, search it
->    (e.g. a docs tree, a wiki, or an `obsidian-memory`-style CLI) and follow any
+>    (e.g. a docs tree, a wiki, or a notes CLI) and follow any
 >    links into matching design/debug/architecture notes. Report: prior decisions,
 >    root causes, the canonical files/entrypoints named, related work, and any
 >    note worth linking from the ticket. Skip if you have no such store.
-> 2. **Linear** — use `mcp__linear-server__list_issues` / `get_issue` /
->    `list_projects` to find existing or adjacent tickets. Report: any duplicate
+> 2. **Linear** — use `list_issues` / `get_issue` / `list_projects` to find
+>    existing or adjacent tickets. Report: any duplicate
 >    or parent/blocker issue (with its real ID), the right team/project, and the
 >    prevailing convention for this area.
 > Return: (a) is there already a ticket for this? (b) the parent/blocker IDs and
 > target project, (c) 3–6 Context bullets, (d) concrete file Pointers, (e) any
 > durable-note links. Flag if the work looks already-done or mis-scoped.
 
-Fold the subagent's findings into the template's `## Context`, `## Pointers`, and
-`## Scope` blocks, and use its Linear findings to set the project and any
-blocker relations. **If it surfaces an existing ticket for this work, stop and
+Fold the findings into the template's `## Context`, `## Pointers`, and
+`## Scope` blocks, and use the Linear findings to set the project and any
+blocker relations. **If the search surfaces an existing ticket for this work, stop and
 tell the user** rather than filing a duplicate.
 
 ## The description template (this order — it mirrors `handoff`)
@@ -131,6 +139,8 @@ label. So:
   well-specified, verifiable work is agent-ready. Ambiguous/exploratory,
   security-sensitive (auth, PII), prod-incident, or broad-refactor work stays
   human-driven — say so in Scope if it's tempting but out of bounds.
+- When `save_issue` assigns the issue to you, pass `"me"`, not your display
+  name; a display name can fail to resolve.
 
 ## Confirm scope at an approval gate
 
@@ -140,9 +150,9 @@ mis-scoped tickets into a team's Linear is expensive to walk back. One broad
 story per milestone by default; split only when each split is independently
 confident and grabbable.
 
-## Creating the issue (Linear MCP)
+## Creating the issue
 
-Create with **`mcp__linear-server__save_issue`** — the description is the whole
+Create with **`save_issue`** — the description is the whole
 template above, rendered as Markdown. Then:
 
 - Set the team/project explicitly (`list_projects` / `get_project` to resolve).

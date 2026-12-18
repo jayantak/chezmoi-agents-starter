@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Package current work for a fresh agent session — optionally create a git worktree, then emit a ready-to-paste kickoff prompt with full context. Use when the user says "give me a prompt for a new session", "hand this off", "make a worktree and give me a prompt", "continue this in a new session", or wants to spin up parallel agents on subtasks.
+description: Package current work for a fresh agent session — optionally create a git worktree, then emit a ready-to-paste kickoff prompt with full context. Use when the user says "give me a prompt for a new session", "hand this off", "make a worktree and give me a prompt", or "continue this in a new session". Not for spawning workers; that is `dispatch`.
 ---
 
 <!-- synced from jayantak/dotfiles · agents-source/skills/handoff · edits here are overwritten on the next sync — contribute upstream or here and it is reconciled. -->
@@ -38,7 +38,7 @@ Done when: <the acceptance check, with concrete numbers/counts/a passing test>
 
 Context (<one clause on branch/PR/tip state>):
 - <decision already made / constraint — 5–8 bullets max>
-- ⚠ <the gotcha that will bite — the footgun, the awsrun wrapper, the stage rule>
+- ⚠ <the gotcha that will bite — the footgun, the auth wrapper, the stage rule>
 - <current state: what's committed, what's stuck, what's verified-clean>
 
 First action: <the exact first command or edit — copy-pasteable, not "look into X">
