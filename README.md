@@ -60,13 +60,14 @@ skills loaded.
 ```
 .
 ├── bootstrap.sh              # fresh-machine installer: Homebrew, chezmoi, dotrig, then apply
-├── .mise.toml                 # task runner: sync-links, check-links, test, apply-dry-run, ci
+├── .mise.toml                 # task runner: sync-links, check-links, lint, test, apply-dry-run, ci
 ├── .github/workflows/ci.yml   # runs the same checks on every push/PR
 ├── docs/
 │   ├── pattern.md              # the conceptual walkthrough — read this first
 │   └── ssh-key-strategy.md     # worked example of a decision record
 ├── tests/
 │   ├── repo-structure.bats     # structural invariants (manifest, symlinks, hygiene)
+│   ├── lint.sh                 # shellcheck, including rendered run_* scripts
 │   └── dry-run.sh              # "stranger simulation": apply into a throwaway $HOME
 └── home/                       # the chezmoi source dir (see .chezmoiroot)
     ├── .chezmoi.toml.tmpl        # prompts: name, email, github, age
@@ -121,8 +122,9 @@ lives in [`docs/pattern.md`](docs/pattern.md).
 ## Validating your setup
 
 ```bash
-mise run ci             # everything CI runs: check-links, test, apply-dry-run
+mise run ci             # everything CI runs: check-links, lint, test, apply-dry-run
 mise run check-links     # symlink templates in sync with manifest.json?
+mise run lint             # shellcheck every script, incl. rendered run_* templates
 mise run test              # bats tests/ — structural invariants
 mise run apply-dry-run       # apply this repo into a throwaway $HOME and verify the seam
 ```

@@ -27,22 +27,22 @@ Don't confuse them with this file.
 ## Validate before committing
 
 ```bash
-mise run ci             # everything CI runs, in order: check-links, test, apply-dry-run
+mise run ci             # everything CI runs, in order: check-links, lint, test, apply-dry-run
 ```
 
 Individually:
 
 ```bash
 mise run check-links     # dotrig dots sync-links --check — symlink_*.tmpl in sync with manifest.json?
-mise run test              # bats tests/ — structural invariants (manifest refs resolve, hygiene, valid TOML/JSON)
+mise run lint              # tests/lint.sh — shellcheck scripts, bin/ helpers, and rendered run_* templates
+mise run test               # bats tests/ — structural invariants (manifest refs resolve, hygiene, valid TOML/JSON)
 mise run apply-dry-run       # tests/dry-run.sh — chezmoi init --apply into a throwaway $HOME, verify the seam resolves
-shellcheck bootstrap.sh        # bootstrap.sh isn't covered by `mise run ci` — lint it separately
 ```
 
 Requires [chezmoi](https://chezmoi.io) and
 [`dotrig`](https://github.com/jayantak/dotrig) (`brew install
-jayantak/tap/dotrig`) on `$PATH`. CI (`.github/workflows/ci.yml`) installs
-both fresh on every push/PR — if a change only works with a locally-cached
+jayantak/tap/dotrig`) on `$PATH`, plus `bats`, `shellcheck` and `python3` for
+the tests. CI (`.github/workflows/ci.yml`) installs them fresh on every push/PR — if a change only works with a locally-cached
 tool state, it will fail there.
 
 ## Gotchas

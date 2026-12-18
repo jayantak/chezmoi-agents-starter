@@ -16,10 +16,14 @@ run = "dotrig dots sync-links --check"
 description = "Run structural Bats tests"
 run = "bats tests/"
 
+[tasks.lint]
+description = "shellcheck the repo's scripts, bin helpers, and rendered run_* scripts"
+run = "tests/lint.sh"
+
 [tasks.apply-dry-run]
 description = "Render + apply this repo to a throwaway dir (stranger simulation)"
 run = "tests/dry-run.sh"
 
 [tasks.ci]
 description = "Run the same checks CI runs"
-depends = ["check-links", "test", "apply-dry-run"]
+depends = ["check-links", "lint", "test", "apply-dry-run"]

@@ -14,20 +14,23 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Homebrew (for the dotrig tap)
-        uses: Homebrew/actions/setup-homebrew@master
+        uses: Homebrew/actions/setup-homebrew@main
 
       - name: Install chezmoi + dotrig
         run: |
           brew install chezmoi
           brew install jayantak/tap/dotrig
 
-      - name: Install bats
-        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Install bats + shellcheck
+        run: sudo apt-get update && sudo apt-get install -y bats shellcheck
 
       - name: Check symlink templates are in sync with the manifest
         run: dotrig dots sync-links --check
         env:
           RIG_SYNC_ROOT: ${{ github.workspace }}/home
+
+      - name: Lint shell scripts
+        run: bash tests/lint.sh
 
       - name: Structural tests
         run: bats tests/
