@@ -5,12 +5,7 @@
     "skills_target": "dot_codex/skills",
     "bin_target": "dot_local/bin"
   },
-  "codex_skills": [
-    "dispatch",
-    "handoff",
-    "linear-ticket",
-    "stack"
-  ],
+  "codex_skills": [],
   "path_entries": [
     {
       "name": "agents-hello",

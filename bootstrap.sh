@@ -111,7 +111,7 @@ chezmoi init "$REPO" --apply
 echo ""
 echo "==> Done. Your agent seam is live:"
 echo "    ~/.agents            -> this repo's agents-source/"
-echo "    ~/AGENTS.md, ~/.claude/skills, ~/.codex/skills  -> into it"
+echo "    ~/AGENTS.md, ~/.claude/skills, ~/.codex/config.toml  -> into it"
 echo "    Try: agents-hello"
 case ":$ORIG_PATH:" in
   *":$BIN_DIR:"*) ;;

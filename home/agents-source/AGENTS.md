@@ -14,7 +14,7 @@ Everything an agent needs lives under `agents-source/` in this repo:
 ```
 agents-source/
   AGENTS.md            # this file — cross-agent global rules
-  manifest.json        # index of skills + PATH helpers (drives sync-links)
+  manifest.json        # index of PATH helpers (drives sync-links)
   claude/CLAUDE.md     # Claude Code overlay
   codex/config.toml    # Codex config
   cursor/              # Cursor CLI config + hooks
@@ -30,12 +30,9 @@ then commit it. One place to change; every agent sees it.
 
 ## Adding a skill
 
-1. Create `agents-source/skills/<name>/SKILL.md` (front-matter `name` +
-   `description`, then the instructions).
-2. If Codex should see it too, add `<name>` to `codex_skills` in
-   `manifest.json`.
-3. Run `dotrig dots sync-links` to (re)generate the symlink templates, then
-   `chezmoi apply`.
+Create `agents-source/skills/<name>/SKILL.md` (front-matter `name` +
+`description`, then the instructions). Every agent reads this tree, so there is
+nothing to generate or apply.
 
 ## Adding a helper binary
 

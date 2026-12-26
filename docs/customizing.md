@@ -17,24 +17,15 @@ $EDITOR ~/.agents/skills/my-skill/SKILL.md
 `description`, then the instructions body; `mise run test` checks both.
 Claude Code picks it up immediately — no apply needed, because
 `~/.claude/skills` resolves through the `~/.agents/skills` symlink chain
-straight into your edit. Cursor and Gemini CLI scan `~/.agents/skills`
-themselves, so they see the skill the same way, as does any other agent that reads `~/.agents/skills`
-or `~/.claude/skills`.
+straight into your edit. Codex, Cursor and Gemini CLI scan `~/.agents/skills`
+themselves, so they see the skill the same way, as does any other agent that
+reads `~/.agents/skills` or `~/.claude/skills`.
 
-Codex is different: it needs a **per-skill** symlink (it ships its own
-built-in skills that would otherwise collide with a wholesale directory
-link). To let Codex see the new skill:
-
-1. Add `"my-skill"` to `codex_skills` in `agents-source/manifest.json`.
-2. Regenerate the generated symlink templates and apply:
-
-   ```bash
-   dotrig dots sync-links && chezmoi apply
-   ```
-
-`dotrig dots sync-links` reads the manifest and writes
-`home/dot_codex/skills/symlink_my-skill.tmpl`; `chezmoi apply` turns that into
-the real `~/.codex/skills/my-skill` symlink.
+**Forked before 2026-12-26?** The starter used to generate one link per skill
+in `~/.codex/skills`. Those links are harmless while the skill exists, because
+Codex lists each skill once. chezmoi does not remove a link when its template
+goes away, so if you later delete the skill, delete `~/.codex/skills/<name>`
+too.
 
 ## Add a helper binary
 
@@ -101,15 +92,10 @@ you've seen the pattern work:
 ```bash
 cd "$(chezmoi source-path)"        # your fork's home/ (see .chezmoiroot)
 rm -rf agents-source/skills/dispatch
-# if it was in codex_skills, remove that entry too:
-$EDITOR agents-source/manifest.json
-dotrig dots sync-links && chezmoi apply
 ```
 
 `tests/repo-structure.bats` checks that every directory under
-`agents-source/skills/` has a `SKILL.md` and that every `codex_skills` entry
-in the manifest resolves to a real skill directory — keep those two in sync
-or `mise run test` will fail.
+`agents-source/skills/` has a `SKILL.md`.
 
 ## Adopt the pattern incrementally into an existing dotfiles repo
 
@@ -119,7 +105,7 @@ You don't have to take the whole skeleton at once:
    each tool's config dir.
 2. Move one agent's config to symlinks at a time.
 3. Add `manifest.json` + `dotrig dots sync-links` once you have three or more
-   helper binaries, or need Codex's per-skill symlinks.
+   helper binaries.
 4. Add the `check-links` step to your own CI once a broken symlink has bitten
    you once — that's usually the point it stops feeling optional.
 

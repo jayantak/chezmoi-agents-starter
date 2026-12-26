@@ -51,12 +51,11 @@ tool state, it will fail there.
   through symlinks specifically so there's no copy to drift; `chezmoi add`
   would replace a symlink with a tracked copy and defeat the whole pattern.
 - **`manifest.json` is generated-link source of truth, not hand-edited
-  targets.** Add a Codex skill or a helper binary by editing
+  targets.** Add a helper binary by editing
   `home/agents-source/manifest.json`, then run `dotrig dots sync-links` to
-  regenerate `home/dot_codex/skills/symlink_*.tmpl` and
-  `home/dot_local/bin/symlink_*.tmpl`. Hand-editing the generated `symlink_*`
-  files directly will just get overwritten (or flagged as drift by
-  `check-links`).
+  regenerate `home/dot_local/bin/symlink_*.tmpl`. Hand-editing the generated
+  `symlink_*` files directly will just get overwritten (or flagged as drift by
+  `check-links`). Skills need no entry: every agent reads the shared tree.
 - **Symlink content is a relative or absolute *path string*, not the target
   file.** e.g. `home/symlink_CLAUDE.md` contains the literal text `AGENTS.md`;
   `home/private_dot_claude/symlink_CLAUDE.md.tmpl` contains

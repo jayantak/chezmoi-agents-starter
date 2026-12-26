@@ -86,7 +86,7 @@ resolves and see which skills loaded (it exits 1 if any path is missing).
     ├── .chezmoiignore             # excludes agents-source/ from being copied
     ├── agents-source/              # THE payload — never copied, served live via symlinks
     │   ├── AGENTS.md                 # shared cross-agent instructions
-    │   ├── manifest.json              # index of skills + PATH helpers (drives sync-links)
+    │   ├── manifest.json              # index of PATH helpers (drives sync-links)
     │   ├── claude/CLAUDE.md            # Claude Code overlay
     │   ├── codex/config.toml            # Codex config
     │   ├── cursor/{cli-config,hooks}.json # Cursor CLI config + a shell-command hook
@@ -97,7 +97,7 @@ resolves and see which skills loaded (it exits 1 if any path is missing).
     ├── symlink_CLAUDE.md            # ~/CLAUDE.md          -> AGENTS.md
     ├── symlink_dot_agents.tmpl     # ~/.agents             -> agents-source/
     ├── private_dot_claude/          # ~/.claude/ symlink templates
-    ├── dot_codex/                   # ~/.codex/ symlink templates (config + per-skill)
+    ├── dot_codex/                   # ~/.codex/ symlink templates (AGENTS.md, config)
     ├── dot_cursor/                  # ~/.cursor/ symlink templates (cli-config, hooks)
     ├── dot_gemini/                  # ~/.gemini/: GEMINI.md -> ../AGENTS.md, settings.json
     ├── private_dot_copilot/         # ~/.copilot/: copilot-instructions.md -> ../AGENTS.md, skills -> ../.agents/skills
@@ -112,10 +112,8 @@ and no template syntax.
 ## Customizing it
 
 - **Add a skill:** `mkdir -p ~/.agents/skills/my-skill && $EDITOR
-  ~/.agents/skills/my-skill/SKILL.md`. To let Codex see it too (it needs a
-  per-skill symlink to avoid colliding with its built-ins), add `my-skill` to
-  `codex_skills` in `manifest.json`, then `dotrig dots sync-links && chezmoi
-  apply`.
+  ~/.agents/skills/my-skill/SKILL.md`. Every agent reads that directory, so
+  there is no manifest entry to add and no apply to run.
 - **Add a helper binary:** drop it in `agents-source/bin/`, add a
   `path_entries` entry to `manifest.json`, then `dotrig dots sync-links &&
   chezmoi apply` — it lands on `~/.local/bin`.
@@ -126,7 +124,7 @@ and no template syntax.
   work.
 
 `dotrig dots sync-links` is the one command that keeps this all honest: it
-regenerates the per-skill and per-binary symlink templates from
+regenerates the helper-binary symlink templates from
 `manifest.json` and prunes stale ones. `--check` reports drift without
 writing, which is what CI runs. Step-by-step instructions for each of the
 above — plus removing an example skill and adopting the pattern incrementally

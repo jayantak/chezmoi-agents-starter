@@ -122,8 +122,8 @@ it's a symlink.
 ### Shared skills
 
 Skills are front-matter markdown at `agents-source/skills/<name>/SKILL.md`.
-Claude Code and Copilot CLI discover them through a directory-symlink chain,
-and Cursor and Gemini CLI scan `~/.agents/skills` directly:
+Codex, Cursor and Gemini CLI scan `~/.agents/skills` directly. Claude Code and
+Copilot CLI reach it through a directory symlink:
 
 ```
 ~/.agents          → agents-source           (chezmoi symlink)
@@ -131,16 +131,12 @@ and Cursor and Gemini CLI scan `~/.agents/skills` directly:
 ~/.copilot/skills  → ../.agents/skills        (relative symlink)
 ```
 
-Codex wants a per-skill symlink (it has built-in skills that would otherwise
-collide), so those are generated from the manifest:
+Nothing here links into `~/.codex/skills`. Codex keeps its own built-in skills
+there.
 
-```json
-{ "codex_skills": ["dispatch", "handoff", "linear-ticket", "stack"] }
-```
-
-`dotrig dots sync-links` reads the manifest and creates/removes the per-skill
-symlink templates under `dot_codex/skills/`. Run it with `--check` to report
-drift without writing — that's what CI does.
+Since 0.176.0, Codex lists skills to the model without their descriptions. To
+include them, set `omit_skill_descriptions = false` under `[features]` in
+`agents-source/codex/config.toml`.
 
 ### The four skills you get
 
@@ -183,10 +179,14 @@ to ship before you've installed anything:
 
 ### The manifest
 
-`agents-source/manifest.json` is the single source of truth for two kinds of
-generated links — `codex_skills` (per-skill Codex symlinks) and `path_entries`
-(helper-binary symlinks). `dotrig dots sync-links` regenerates them and prunes
-stale ones; `--check` reports drift. One index, checked by CI, no hand-editing.
+`agents-source/manifest.json` is the single source of truth for generated
+links. Each `path_entries` item becomes a helper-binary symlink. `dotrig dots
+sync-links` regenerates the links and prunes stale ones; `--check` reports
+drift. One index, checked by CI, no hand-editing.
+
+The manifest's other list, `codex_skills`, links single skills into
+`~/.codex/skills`. It ships empty, because Codex reads `~/.agents/skills`. Use
+it only for a skill that Codex alone should see.
 
 ### Tracked vs. ignored
 
@@ -248,8 +248,8 @@ chezmoi init --apply <your-fork>
 Or adopt it incrementally in your existing dotfiles — see
 [`customizing.md`](customizing.md#adopt-the-pattern-incrementally-into-an-existing-dotfiles-repo)
 for the step order: start with a shared `AGENTS.md`, move one agent's config
-to symlinks, add the manifest when you have 3+ helpers or need per-skill
-Codex links, add the drift check to CI once a broken symlink has bitten you.
+to symlinks, add the manifest when you have 3+ helpers, add the drift check to
+CI once a broken symlink has bitten you.
 
 The generated-symlink tooling is [`dotrig`](https://github.com/jayantak/dotrig)
 (`brew install jayantak/tap/dotrig`); the skeleton is

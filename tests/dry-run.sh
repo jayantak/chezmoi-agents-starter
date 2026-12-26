@@ -68,7 +68,8 @@ done
 
 echo ""
 echo "==> skills"
-for dir in .claude/skills .copilot/skills; do
+# Codex, Cursor and Gemini scan .agents/skills; Claude and Copilot link to it.
+for dir in .agents/skills .claude/skills .copilot/skills; do
   check "\$HOME/$dir resolves" test -d "$DEST/$dir"
   for d in "$SRC"/agents-source/skills/*/; do
     s="$(basename "$d")"
