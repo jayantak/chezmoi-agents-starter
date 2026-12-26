@@ -23,7 +23,7 @@ jobs:
         # `mise run ci` (bash 3.2, BSD userland).
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Homebrew (for the dotrig tap)
         if: runner.os == 'Linux'

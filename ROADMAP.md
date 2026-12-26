@@ -3,19 +3,35 @@
 Where this template stands, what changed recently, and what's worth doing
 next. Keep it short and current: update it in the same commit as the work.
 
-## Status (2026-12-18)
+## Status (2026-12-26)
 
-- `mise run ci` is green locally and in GitHub CI, on **Ubuntu and macOS**.
-  It runs four steps: `check-links` (manifest vs. generated symlink
+- `mise run ci` runs four steps: `check-links` (manifest vs. generated symlink
   templates), `lint` (shellcheck), `test` (bats), `apply-dry-run` (the
-  stranger simulation).
+  stranger simulation). GitHub CI runs the same steps on **Ubuntu and macOS**.
 - The seam wires Claude Code, Codex, Gemini CLI and Copilot CLI to the one
-  shared `agents-source/AGENTS.md`. Claude, Codex and Copilot get the skills
-  by symlink; Cursor and Gemini scan `~/.agents/skills` themselves.
-- `.chezmoiignore` lists Claude, Codex, Copilot and Gemini runtime state
-  (sessions, logs, auth files) so `chezmoi add` can't sweep it into git.
+  shared `agents-source/AGENTS.md`. Claude and Copilot get the skills by
+  symlink; Codex, Cursor and Gemini scan `~/.agents/skills` themselves.
+- `.chezmoiignore` lists Claude, Codex, Cursor, Copilot and Gemini runtime
+  state (sessions, logs, auth files) so `chezmoi add` can't sweep it into git.
 
 ## Done recently
+
+- **`dispatch` works with herdr 0.9.5 again.** herdr changed `agent start`
+  (now `--kind` and `--pane`), replaced `agent send` with `agent prompt`, and
+  renamed `wait --status` to `--until`. Layout commands were run against
+  0.9.5; `agent start` and `agent prompt` were checked against its help only.
+- **`dispatch` launches workers in auto permission mode** (`claude
+  --permission-mode auto`, `codex --approve-for-me`), as upstream does, not
+  with every permission check off.
+- **No more per-skill Codex links.** Codex reads `~/.agents/skills` itself
+  (checked on 0.180.0: same skill list with and without the links), so
+  `codex_skills` ships empty.
+- **Codex config:** dropped the `gpt-5-codex` pin, which is no longer in Codex's
+  model catalog, so Codex picks its
+  recommended model. The status line uses `current-dir`; `cwd` is not a
+  documented item.
+- **2026-12-21 weekly CI failure** was GitHub capacity, not the template: no
+  macOS runner picked up the job. Ubuntu passed.
 
 - **CI could not start.** `Homebrew/actions/setup-homebrew@master` stopped
   resolving when that repo renamed its branch to `main`; pinned to `@main`.
@@ -72,7 +88,8 @@ next. Keep it short and current: update it in the same commit as the work.
 3. **Keep the example skills in step with upstream, by hand.** Upstream's
    `dispatch` and `handoff` now depend on private tooling (a fleet CLI and
    a T3 harness), so a wholesale copy would break them here. Port only the
-   generic changes, as on 2026-12-18; `dispatch` still has none to take.
+   generic changes. `dispatch`'s herdr commands have no upstream now; check
+   them against `herdr --skill` when herdr releases.
 
 ## Working on this repo
 
