@@ -1,10 +1,12 @@
 # Codex configuration (example). Codex reads this at ~/.codex/config.toml via a
 # symlink into this tree. See https://github.com/openai/codex for the full
 # schema; this skeleton just sets a sensible default and leaves the rest to you.
+#
+# No `model` here: Codex then uses its current recommended one. A pinned id
+# goes stale when that model is retired.
 
-model = "gpt-5-codex"
 approval_policy = "on-request"
 
 [tui]
 # Show a compact status line.
-status_line = ["model", "cwd"]
+status_line = ["model", "current-dir"]
