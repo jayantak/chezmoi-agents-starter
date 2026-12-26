@@ -53,10 +53,9 @@ serialize-writes rule.
 Get the user's go-ahead **once per batch**, then launch the whole fleet without stopping
 again. The friction to eliminate is per-action re-prompting — stalling mid-launch, asking
 before each worker — NOT the single human checkpoint on "spawn these N autonomous workers?"
-That one confirmation is the seatbelt: workers run with `--dangerously-skip-permissions`
-(inherent — they run unattended and cannot answer prompts) and open real PRs, so a human
-blesses the batch once before it goes. Do not remove that checkpoint or treat invoking this
-skill as standing consent to skip it.
+That one confirmation is the seatbelt: workers run unattended in auto permission mode
+and open real PRs, so a human blesses the batch once before it goes. Do not remove that
+checkpoint or treat invoking this skill as standing consent to skip it.
 
 Make the confirmation a yes/no, not a discussion — do the safety work first so the batch is
 already well-formed when you present it:
@@ -66,8 +65,8 @@ already well-formed when you present it:
   mutation (`do NOT run yarn install` on a shared/symlinked `node_modules`), and each pushes
   to its own namespaced branch — never a shared branch or `main`.
 - **Then confirm once:** show the staged fleet (each worker + the branch/PR it will open)
-  and ask "spawn these N?" On yes, launch all N, close orphan panes, write the ledger,
-  report the fleet, and stop. Do **not** re-ask between workers or per action.
+  and ask "spawn these N?" On yes, launch all N, write the ledger, report the
+  fleet, and stop. Do **not** re-ask between workers or per action.
 
 The only other human gate is at **integration/merge** — never auto-merge the resulting PRs
 unless the user asked. So a dispatch batch has exactly two human touchpoints: one "spawn?"
@@ -99,8 +98,7 @@ Announce the chosen backend in one line. If herdr is present but the user explic
 Write one ledger file per dispatch batch and treat it as the source of truth, NOT your
 context window. This is what lets you `/clear` the dispatcher mid-run and pick right back up.
 
-Location: your active working-memory dir if you keep one (e.g. a session/task log,
-or an `obsidian-memory`-style note if that's your setup), else
+Location: your active working-memory dir if you keep one (e.g. a session/task log), else
 `.scratch/dispatch/<batch>.md`. One row per worker:
 
 ```
@@ -133,24 +131,23 @@ worker's full transcript. Enforce that:
 Resolve the target repo in this order (never hardcode a path):
 
 1. Explicit path in the request.
-2. Repo name/alias → `rig repos path <query>` (canonical `~/src/<host>/<owner>/<repo>`).
+2. Repo name/alias → `dotrig repos path <query>` (canonical `~/src/<host>/<owner>/<repo>`).
 3. Cwd, when it's clearly the intended repo.
-4. For research/notes-only work, resolve the target dir directly (if you keep a notes
-   or memory CLI, e.g. `obsidian-memory path <name>`) — do NOT create a git worktree for
-   research work; start the agent directly there.
+4. For research/notes-only work, resolve the target dir directly — do NOT create a git
+   worktree for research work; start the agent directly there.
 
 Before dispatching into another repo on disk, make sure it's current
 (`git -C <path> status`, then pull if clean) unless told to use the working copy as-is.
 
 ## Harness launch (which binary, which flags)
 
-- Default harness: **Claude**, launched `claude --dangerously-skip-permissions` (auto mode
-  so background workers don't stall on prompts you'll never see).
-- Do **not** add `--dangerously-bypass-hook-trust`: current builds reject it and the pane
-  exits instantly. If a spawned pane dies within seconds, that's the usual cause — relaunch
-  without it.
-- Codex, only when asked: `codex --dangerously-bypass-approvals-and-sandbox
-  --ask-for-approval never --sandbox danger-full-access`.
+- Default harness: **Claude**, launched `claude --permission-mode auto`, so background
+  workers don't stall on routine prompts you'll never see.
+- Codex, only when asked: `codex --approve-for-me` (automatic approval review inside the
+  workspace-write sandbox).
+- Don't reach for `--dangerously-skip-permissions` or
+  `--dangerously-bypass-approvals-and-sandbox` to unstick a worker. They turn off every
+  check; use them only when the user asks and the worker runs in an external sandbox.
 
 ## Dispatch workflow — herdr backend
 
@@ -158,46 +155,37 @@ For each independent WRITE task, one worktree/thread:
 
 ```bash
 # 1. one worktree per task, grouped under the repo's workspace
-herdr worktree create --cwd "$REPO" --branch dispatch/<slug> --label <agent-name> --no-focus --json
-#    parse: worktree path, workspace id, and result.root_pane.pane_id (you close it in step 4)
+herdr worktree create --cwd "$REPO" --branch dispatch/<slug> --label <agent-name> --no-focus
+#    parse the JSON: result.worktree.path ($WT), result.workspace.workspace_id,
+#    and result.root_pane.pane_id (a shell already in $WT; the agent starts there)
 
 # 2. prime the worktree BEFORE starting the agent (see "Worktree priming")
 
-# 3. start the named agent IN that worktree, grouped by --workspace
-herdr agent start <agent-name> --cwd "$WT" --workspace <workspace-id> --no-focus -- \
-  claude --dangerously-skip-permissions "<self-contained prompt>"
-#    capture the pane_id from the JSON — that's the durable monitoring handle
+# 3. start the named agent in the worktree's root pane; returns once it is ready for input
+herdr agent start <agent-name> --kind claude --pane <root-pane-id> -- --permission-mode auto
 
-# 4. close the orphan root pane so the agent is alone and full-width
-herdr pane close <root-pane-id>
-
-# 5. verify grouping: the workspace_id in the agent pane id must match the worktree's
-#    workspace id. Mismatch = it spawned a stray ungrouped workspace; close it, relaunch
-#    with the correct --workspace.
+# 4. send the task, and confirm the worker picked it up
+herdr agent prompt <agent-name> "<self-contained prompt>" --wait --until working --timeout 30000
 ```
 
-`--workspace` is required, not optional: it nests the thread under its repo in the sidebar.
-If `worktree create`'s JSON lacks a usable workspace id, recover it with
-`herdr worktree list --cwd "$REPO" --json` (match on path) or `herdr worktree open`.
+`agent start` needs a pane that already exists and sits at its shell prompt; arguments after
+`--` go to the agent. Names must match `[a-z][a-z0-9_-]{0,31}`. If it returns
+`agent_not_ready`, the agent is waiting on a startup dialog: `herdr agent read` it and ask
+the user. `herdr worktree list --cwd "$REPO"` recovers a lost workspace id (`open_workspace_id`).
+
+herdr's CLI changes between releases. If a command here is rejected, trust `herdr --skill`
+and `herdr <group> --help` over this file.
 
 **Layout:** one **tab** per agent by default (a full-width thread). Only split into panes
 when the user asks to see them together; then tile into a near-square grid
 (`cols = ceil(sqrt(N))`), never a single ever-thinner column. For same-workspace fanout,
-pre-create a tab per agent (`herdr tab create --workspace <id> --label <name> --no-focus`,
-parse `result.tab.tab_id`, pass `--tab`).
-
-### The orphan root pane
-
-`herdr worktree create` always spawns a default shell pane (`result.root_pane`);
-`herdr agent start` opens a *second* pane beside it rather than reusing it. Left alone every
-dispatch leaves a dead shell (often showing `direnv: .envrc is blocked` — a red herring,
-not the real problem). After `agent start`, close the root pane by its captured id. Only the
-root pane, never the agent pane, never the last pane in a workspace.
+create a tab per agent (`herdr tab create --workspace <id> --label <name> --cwd <dir>
+--no-focus`) and start the agent in its `result.root_pane.pane_id`.
 
 ### Worktree priming (or the worker runs on the wrong toolchain)
 
-A fresh git worktree is broken two ways for repos using direnv/devbox (e.g. flo
-`web-monorepo`): (1) direnv approval is keyed by path+hash so the new path is blocked;
+A fresh git worktree is broken two ways for repos using direnv/devbox:
+(1) direnv approval is keyed by path+hash so the new path is blocked;
 (2) gitignored local env files (`.env`, `.env.local`) aren't carried into a worktree, and
 devbox aborts without them, silently dropping to system node/pnpm. Only prime when the
 source repo's `.envrc` is already trusted:
@@ -219,11 +207,11 @@ has no `.envrc`, or for vault/research work, skip silently.
 ## Dispatch workflow — portable backend (no herdr)
 
 ```bash
-REPO="$(rig repos path <query>)"
+REPO="$(dotrig repos path <query>)"
 WT="$REPO/../.worktrees/<slug>"          # or wherever you keep them
 git -C "$REPO" worktree add -b dispatch/<slug> "$WT"
 # prime env as above, then:
-( cd "$WT" && claude --dangerously-skip-permissions -p "<self-contained prompt>" \
+( cd "$WT" && claude --permission-mode auto -p "<self-contained prompt>" \
     > "$LEDGER_DIR/<name>.log" 2>&1 & echo "$! <name>" >> "$LEDGER_DIR/pids" )
 ```
 
@@ -239,15 +227,17 @@ tool (native subagents) — they return condensed summaries automatically.
 Confirm the worker started; do NOT block on completion unless asked.
 
 ```bash
-herdr agent wait <agent-name> --status working --timeout 30000   # herdr backend
+herdr agent get <agent-name>                    # herdr backend: current status
 herdr agent read <agent-name> --source recent-unwrapped --lines 80
-herdr agent send <agent-name> "<follow-up>"     # durable handle = the name
+herdr agent prompt <agent-name> "<follow-up>"   # durable handle = the name
+herdr agent wait <agent-name> --timeout 600000  # only when asked: idle, done, or blocked
 herdr agent focus <agent-name>
 ```
 
 If `agent … <name>` returns `agent_not_found`, the state hook is stale — fall back to the
-`pane_id` from `agent start` (`herdr pane read <pane-id> …`). A pane that vanishes seconds
-after launch = the CLI exited immediately (usually an unsupported flag — retry without it).
+root pane id from `worktree create` (`herdr pane read <pane-id> …`). A pane that vanishes
+seconds after launch = the CLI exited immediately (usually an unsupported flag — retry
+without it).
 
 ## PR review/fix fanout (canonical read-then-maybe-write example)
 
